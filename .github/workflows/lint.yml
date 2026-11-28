@@ -7,7 +7,7 @@ name: lint
 
 on:
   push:
-    branches: [main]
+    branches: ["**"]
   pull_request:
 
 permissions:
