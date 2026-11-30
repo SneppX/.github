@@ -31,10 +31,10 @@ def tracked_tree_counts(root: Path) -> dict:
     )
     paths = []
     object_ids = []
-    for entry in result.stdout.split(b"\\0"):
+    for entry in result.stdout.split(b"\0"):
         if not entry:
             continue
-        metadata, separator, raw_path = entry.partition(b"\\t")
+        metadata, separator, raw_path = entry.partition(b"\t")
         if not separator:
             raise RuntimeError("git ls-files returned a malformed index entry")
         fields = metadata.split()
@@ -59,7 +59,7 @@ def tracked_tree_counts(root: Path) -> dict:
     if object_ids:
         sizes = subprocess.run(
             ["git", "-C", str(root), "cat-file", "--batch-check=%(objectsize)"],
-            input=b"\\n".join(object_ids) + b"\\n",
+            input=b"\n".join(object_ids) + b"\n",
             check=True, capture_output=True, timeout=30,
         )
         size_lines = sizes.stdout.splitlines()
