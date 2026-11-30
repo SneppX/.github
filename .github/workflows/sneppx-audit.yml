@@ -23,6 +23,7 @@ jobs:
       - name: Check out organization metadata repository
         uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
         with:
+          path: repos/org
           persist-credentials: false
 
       - name: Check out SneppX-ALG main
@@ -71,12 +72,12 @@ jobs:
           python-version: "3.12"
 
       - name: Test audit tooling
-        run: python -m unittest discover -s tests -p "test_sneppx_audit.py" -v
+        run: python -m unittest discover -s repos/org/tests -p "test_sneppx_audit.py" -v
 
       - name: Run CTM metrics
         run: |
-          python tools/sneppx_audit.py --ctm-path repos/sneppx-alg/ctm_tools/py --output-dir audit-output \
-            --repo ".github=." \
+          python repos/org/tools/sneppx_audit.py --ctm-path repos/sneppx-alg/ctm_tools/py --output-dir audit-output \
+            --repo ".github=repos/org" \
             --repo "sneppx-alg/main=repos/sneppx-alg" \
             --repo "sneppx-alg/gh-pages=repos/sneppx-alg-gh-pages" \
             --repo "vstodo/main=repos/vstodo" \
