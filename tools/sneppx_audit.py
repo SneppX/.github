@@ -20,31 +20,62 @@ CONFIG_LANGUAGES = {"JSON", "YAML", "TOML", "XML", "CMake", "Makefile"}
 
 
 def tracked_tree_counts(root: Path) -> dict:
-    """Count tracked files, tracked parent directories, and tracked bytes."""
+    """Count Git-index files, parent directories, and stored object bytes.
+
+    Read object sizes from Git rather than the working tree. This keeps metrics
+    stable when files are modified after staging and avoids following symlinks.
+    """
     result = subprocess.run(
-        ["git", "-C", str(root), "ls-files", "-z"],
+        ["git", "-C", str(root), "ls-files", "--stage", "-z"],
         check=True, capture_output=True, timeout=30,
     )
-    paths = [item.decode("utf-8", "surrogateescape") for item in result.stdout.split(b"\0") if item]
+    paths = []
+    object_ids = []
+    for entry in result.stdout.split(b"\\0"):
+        if not entry:
+            continue
+        metadata, separator, raw_path = entry.partition(b"\\t")
+        if not separator:
+            raise RuntimeError("git ls-files returned a malformed index entry")
+        fields = metadata.split()
+        if len(fields) != 3:
+            raise RuntimeError("git ls-files returned an unexpected index record")
+        _mode, object_id, stage = fields
+        if stage != b"0":
+            raise RuntimeError(
+                "cannot measure an index with unresolved merge entries"
+            )
+        paths.append(raw_path.decode("utf-8", "surrogateescape"))
+        object_ids.append(object_id)
+
     directories = set()
-    total_bytes = 0
-    unreadable = []
     for relative in paths:
         parent = Path(relative).parent
         while str(parent) not in {".", ""}:
             directories.add(parent.as_posix())
             parent = parent.parent
+
+    total_bytes = 0
+    if object_ids:
+        sizes = subprocess.run(
+            ["git", "-C", str(root), "cat-file", "--batch-check=%(objectsize)"],
+            input=b"\\n".join(object_ids) + b"\\n",
+            check=True, capture_output=True, timeout=30,
+        )
+        size_lines = sizes.stdout.splitlines()
+        if len(size_lines) != len(object_ids):
+            raise RuntimeError("Git returned an incomplete object-size response")
         try:
-            total_bytes += (root / relative).stat().st_size
-        except OSError:
-            unreadable.append(relative)
+            total_bytes = sum(int(line) for line in size_lines)
+        except ValueError as error:
+            raise RuntimeError("Git returned an invalid object size") from error
+
     return {
         "tracked_files": len(paths),
         "tracked_directories": len(directories),
         "tracked_bytes": total_bytes,
-        "unreadable_tracked_files": unreadable,
+        "unreadable_tracked_files": [],
     }
-
 
 def collect(root: Path, name: str, scanner) -> dict:
     root = root.resolve()
