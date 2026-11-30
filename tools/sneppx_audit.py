@@ -79,6 +79,63 @@ def collect(root: Path, name: str, scanner) -> dict:
     }
 
 
+def run_focused_tools(ctm_path: Path, root: Path, name: str, output_dir: Path) -> dict:
+    """Run the focused CTM utilities and retain their JSON reports."""
+    tools = [
+        "ctm_count_functions.py",
+        "ctm_count_headers.py",
+        "ctm_list_large_files.py",
+        "ctm_todo_scan.py",
+        "ctm_doc_links.py",
+        "ctm_duplicate_files.py",
+        "ctm_license_inventory.py",
+        "ctm_encoding_report.py",
+        "ctm_ignore_audit.py",
+    ]
+    if name == "sneppx-alg/gh-pages":
+        tools = ["ctm_list_large_files.py", "ctm_doc_links.py"]
+    results = {}
+    for filename in tools:
+        tool_path = ctm_path / filename
+        report_path = output_dir / name.replace("/", "__") / (filename.removesuffix(".py") + ".json")
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        command = [
+            sys.executable, str(tool_path), str(root),
+            "--format", "json", "--output", str(report_path),
+        ]
+        if filename == "ctm_list_large_files.py":
+            command.extend(["--limit", "25"])
+        if filename == "ctm_duplicate_files.py":
+            command.extend(["--min-size", "1024"])
+        completed = subprocess.run(
+            command, capture_output=True, text=True, timeout=300, check=False
+        )
+        if completed.returncode != 0:
+            raise RuntimeError(
+                f"{filename} failed for {name} (exit {completed.returncode}): "
+                f"{completed.stderr[-2000:]}"
+            )
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        summary = {"report": str(report_path)}
+        for key in (
+            "functions", "header_files", "source_files", "files_scanned",
+            "total", "counts", "links_checked", "broken", "groups",
+            "wasted_bytes", "files_with_license_header", "by_spdx",
+            "summary", "files_total", "files_included", "files_excluded",
+            "count_by_reason", "bytes_by_reason",
+        ):
+            if key in report:
+                value = report[key]
+                if key == "groups":
+                    summary["duplicate_groups"] = len(value)
+                else:
+                    summary[key] = value
+        if "files" in report and filename == "ctm_list_large_files.py":
+            summary["largest_files"] = report["files"][:25]
+        results[filename.removesuffix(".py")] = summary
+    return results
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Audit SneppX repository tree and physical LOC.")
     parser.add_argument("--ctm-path", required=True, help="Path to ALG ctm_tools/py directory.")
@@ -97,15 +154,24 @@ def main() -> int:
         root = Path(raw_path).resolve()
         if not root.is_dir():
             raise SystemExit(f"repository directory does not exist: {root}")
-        results.append(collect(root, name, ctm))
+        item = collect(root, name, ctm)
+        results.append(item)
 
     output = Path(args.output_dir)
     output.mkdir(parents=True, exist_ok=True)
+    ctm_path = Path(args.ctm_path).resolve()
+    focused = {}
+    for item in results:
+        focused[item["repository"]] = run_focused_tools(
+            ctm_path, Path(item["path"]), item["repository"], output / "tools"
+        )
+
     payload = {
         "schema_version": 1,
         "measurement": "SneppX-ALG CTM; physical UTF-8 lines, not logical statements",
         "exclusions": "CTM default ignored directories, known binary suffixes, symlinks, unsupported extensions and undecodable files",
         "repositories": results,
+        "focused_tools": focused,
     }
     (output / "metrics.json").write_text(
         json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
@@ -156,7 +222,15 @@ def main() -> int:
 
     (output / "SUMMARY.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
-    print(f"\nDetailed metrics: {output / 'metrics.json'}")
+    print("\nFocused CTM tools:")
+    for repository, tools in focused.items():
+        print(f"  {repository}: " + ", ".join(tools))
+        for tool_name, summary in tools.items():
+            key = "total" if "total" in summary else "broken" if "broken" in summary else "functions" if "functions" in summary else "duplicate_groups" if "duplicate_groups" in summary else None
+            if key:
+                print(f"    {tool_name}: {key}={summary[key]}")
+    print(f"\nDetailed metrics and focused-tool reports: {output}")
+
     return 0
 
 
