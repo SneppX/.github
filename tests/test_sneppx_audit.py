@@ -35,7 +35,7 @@ class TrackedTreeCountsTests(unittest.TestCase):
             root.mkdir()
             outside = Path(temporary) / "outside.txt"
             outside.write_text("outside data that must not be counted", encoding="utf-8")
-            (root / "tracked.txt").write_text("tracked\\n", encoding="utf-8")
+            (root / "tracked.txt").write_text("tracked\n", encoding="utf-8")
             (root / "outside-link").symlink_to(outside)
 
             import subprocess
@@ -52,7 +52,7 @@ class TrackedTreeCountsTests(unittest.TestCase):
             self.assertEqual(result["tracked_files"], 2)
             self.assertEqual(
                 result["tracked_bytes"],
-                len(b"tracked\\n") + len(str(outside).encode("utf-8")),
+                len(b"tracked\n") + len(str(outside).encode("utf-8")),
             )
             self.assertEqual(result["unreadable_tracked_files"], [])
 
