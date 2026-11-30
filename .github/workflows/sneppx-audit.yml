@@ -2,9 +2,11 @@ name: SneppX organization audit
 
 on:
   push:
-    branches: ["**"]
+    branches: [main]
   pull_request:
     branches: [main]
+  schedule:
+    - cron: "0 7 * * 1"
   workflow_dispatch:
 
 permissions:

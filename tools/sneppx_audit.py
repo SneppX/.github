@@ -132,6 +132,28 @@ def main() -> int:
                 tracked_bytes=item["tracked_bytes"],
             )
         )
+    for item in results:
+        lines.extend([
+            "",
+            f"## {item['repository']} language breakdown",
+            "",
+            "| Language | Files | Physical LOC | Bytes |",
+            "| --- | ---: | ---: | ---: |",
+        ])
+        for language, values in sorted(
+            item["languages"].items(),
+            key=lambda pair: pair[1].get("loc", 0),
+            reverse=True,
+        ):
+            lines.append(
+                "| {language} | {files:,} | {loc:,} | {bytes:,} |".format(
+                    language=language,
+                    files=values.get("files", 0),
+                    loc=values.get("loc", 0),
+                    bytes=values.get("bytes", 0),
+                )
+            )
+
     (output / "SUMMARY.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
     print(f"\nDetailed metrics: {output / 'metrics.json'}")
