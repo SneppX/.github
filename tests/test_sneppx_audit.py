@@ -29,6 +29,33 @@ class TrackedTreeCountsTests(unittest.TestCase):
             self.assertEqual(result["tracked_bytes"], 11)
             self.assertEqual(result["unreadable_tracked_files"], [])
 
+    def test_uses_index_object_sizes_and_does_not_follow_symlinks(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "repo"
+            root.mkdir()
+            outside = Path(temporary) / "outside.txt"
+            outside.write_text("outside data that must not be counted", encoding="utf-8")
+            (root / "tracked.txt").write_text("tracked\\n", encoding="utf-8")
+            (root / "outside-link").symlink_to(outside)
+
+            import subprocess
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            subprocess.run(["git", "-C", str(root), "config", "core.symlinks", "true"], check=True)
+            subprocess.run(["git", "-C", str(root), "config", "user.email", "test@example.invalid"], check=True)
+            subprocess.run(["git", "-C", str(root), "config", "user.name", "Test"], check=True)
+            subprocess.run(["git", "-C", str(root), "add", "."], check=True)
+
+            # A dirty working tree must not change the measured Git-index bytes.
+            (root / "tracked.txt").write_text("modified after staging", encoding="utf-8")
+            result = tracked_tree_counts(root)
+
+            self.assertEqual(result["tracked_files"], 2)
+            self.assertEqual(
+                result["tracked_bytes"],
+                len(b"tracked\\n") + len(str(outside).encode("utf-8")),
+            )
+            self.assertEqual(result["unreadable_tracked_files"], [])
+
     def test_untracked_files_are_not_counted(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
