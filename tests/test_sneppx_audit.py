@@ -1,10 +1,14 @@
+import importlib.util
 import tempfile
 import unittest
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from sneppx_audit import tracked_tree_counts
+_module_path = Path(__file__).resolve().parents[1] / "tools" / "sneppx_audit.py"
+_spec = importlib.util.spec_from_file_location("sneppx_audit", _module_path)
+assert _spec is not None and _spec.loader is not None
+_module = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_module)
+tracked_tree_counts = _module.tracked_tree_counts
 
 
 class TrackedTreeCountsTests(unittest.TestCase):
