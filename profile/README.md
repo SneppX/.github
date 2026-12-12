@@ -6,7 +6,7 @@ SneppX builds an open core for trustworthy AI systems: a native C/C++ tensor and
 
 [![CI](https://github.com/SneppX/sneppx-alg/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/SneppX/sneppx-alg/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/sneppx-alg)](https://pypi.org/project/sneppx-alg/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/SneppX/sneppx-alg/blob/main/LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/sfaa)](https://pypi.org/project/sfaa/)
 
 ## Projects
 
