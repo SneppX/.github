@@ -18,7 +18,17 @@ GitHub can use supported community-health files from this repository as organiza
 
 ## Workflows
 
-The workflows in .github/workflows run only in this repository. GitHub does not automatically inherit ordinary Actions workflows from an organization's .github repository. Reusable workflows must be called explicitly by each project repository.
+The workflows in .github/workflows run in this repository. GitHub does not automatically inherit ordinary Actions workflows from an organization's .github repository, so each project repository must call a reusable workflow explicitly.
+
+The `lint`, `secret-scan` and `license-check` workflows can be called this way. Add a job like this to a project workflow:
+
+```yaml
+jobs:
+  secret-scan:
+    uses: SneppX/.github/.github/workflows/secret-scan.yml@main
+```
+
+The caller's own `permissions` must allow `contents: read`. Calling from a private repository requires this repository's Actions access setting to allow it.
 
 The `sneppx-audit` workflow runs on pushes and pull requests to `main`, manually, and weekly on Mondays at 07:00 UTC. It checks out the other SneppX repositories, runs the CTM metrics in `tools/sneppx_audit.py`, and uploads the report as a 30-day artifact named `sneppx-organization-audit`.
 
