@@ -1,4 +1,4 @@
-# Org default: license check.
+# License check for THIS repository.
 #
 # NOTE: Ordinary workflows in this repository are NOT automatically inherited
 # by other repositories. Only community-health files are inherited. Repositories
@@ -9,15 +9,21 @@ name: license-check
 
 on:
   push:
-    branches: ["**"]
+    branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: license-check-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   license:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
         with:

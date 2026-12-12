@@ -1,8 +1,10 @@
-# Org default: welcome first-time contributors.
+# Welcome first-time contributors in THIS repository.
 #
-# Inherited by repositories in this org that do NOT define their own
-# .github/workflows/ folder. Posts a one-time greeting on a user's first
-# issue and first pull request. Non-blocking by design.
+# NOTE: Ordinary workflows are NOT inherited by other repositories in the org.
+# Posts a one-time greeting on a user's first issue and first pull request.
+#
+# SECURITY: this uses pull_request_target, which runs with write permissions.
+# It must never check out or execute pull request code.
 
 name: welcome
 
@@ -19,6 +21,7 @@ permissions:
 jobs:
   welcome:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/first-interaction@3c71ce730280171fd1cfb57c00c774f8998586f7 # v1.3.0
         with:
@@ -36,6 +39,7 @@ jobs:
             👋 Thanks for your first pull request to SneppX!
 
             A maintainer will review it. Please make sure CI is green and that
-            your commit messages follow the `<area>: <description>` convention
+            your commit messages follow Conventional Commits,
+            `<type>(<scope>): <description>`
             (see [CONTRIBUTING.md](https://github.com/SneppX/.github/blob/main/CONTRIBUTING.md)).
             Welcome aboard!

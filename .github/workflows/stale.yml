@@ -1,8 +1,8 @@
-# Org default: close stale issues and PRs.
+# Close stale issues and PRs in THIS repository.
 #
-# Inherited by repositories in this org that do NOT define their own
-# .github/workflows/ folder. Runs daily. Conservative thresholds so genuine
-# long-running work is not closed prematurely.
+# NOTE: Ordinary workflows are NOT inherited by other repositories in the org.
+# Runs daily. Conservative thresholds so genuine long-running work is not
+# closed prematurely.
 
 name: stale
 
@@ -15,9 +15,14 @@ permissions:
   issues: write
   pull-requests: write
 
+concurrency:
+  group: stale
+  cancel-in-progress: false
+
 jobs:
   stale:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/stale@5bef64f19d7facfb25b37b414482c7164d639639 # v9
         with:
