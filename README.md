@@ -20,6 +20,8 @@ GitHub can use supported community-health files from this repository as organiza
 
 The workflows in .github/workflows run only in this repository. GitHub does not automatically inherit ordinary Actions workflows from an organization's .github repository. Reusable workflows must be called explicitly by each project repository.
 
+The `sneppx-audit` workflow runs on pushes and pull requests to `main`, manually, and weekly on Mondays at 07:00 UTC. It checks out the other SneppX repositories, runs the CTM metrics in `tools/sneppx_audit.py`, and uploads the report as a 30-day artifact named `sneppx-organization-audit`.
+
 ## Project repositories
 
 - [SneppX-ALG](https://github.com/SneppX/sneppx-alg)

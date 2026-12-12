@@ -16,7 +16,16 @@ A component's presence in the repository does not imply that it has undergone an
 
 ## Report a vulnerability privately
 
-Use [GitHub's private security advisory form](https://github.com/SneppX/sneppx-alg/security/advisories/new) for SneppX-ALG vulnerabilities.
+Use GitHub's private security advisory form for the affected repository:
+
+| Repository | Private report form |
+|---|---|
+| SneppX-ALG | [Report a vulnerability](https://github.com/SneppX/sneppx-alg/security/advisories/new) |
+| VSTodo | [Report a vulnerability](https://github.com/SneppX/vstodo/security/advisories/new) |
+| SneppX-OV | [Report a vulnerability](https://github.com/SneppX/sneppxov/security/advisories/new) |
+| Organization defaults (.github) | [Report a vulnerability](https://github.com/SneppX/.github/security/advisories/new) |
+
+If you are unsure which repository is affected, use the SneppX-ALG form and describe the component.
 
 Please include, where possible:
 
