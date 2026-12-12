@@ -1,9 +1,12 @@
-# License check for THIS repository.
+# License check. Runs in THIS repository and can be called by other SneppX
+# repositories as a reusable workflow:
 #
-# NOTE: Ordinary workflows in this repository are NOT automatically inherited
-# by other repositories. Only community-health files are inherited. Repositories
-# that want this check must either define their own workflow or call a reusable
-# workflow explicitly.
+#   jobs:
+#     license-check:
+#       uses: SneppX/.github/.github/workflows/license-check.yml@main
+#
+# NOTE: Ordinary workflows are NOT automatically inherited by other
+# repositories; each project must call this workflow explicitly.
 
 name: license-check
 
@@ -12,12 +15,13 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: license-check-${{ github.ref }}
+  group: license-check-${{ github.repository }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
